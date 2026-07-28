@@ -12,15 +12,23 @@ const app: Application = express()
 //Middlewares
 app.use(helmet())
 app.use(cookieParser())
+const allowedOrigins = [
+    'http://localhost:5000',
+    'http://localhost:4000',
+    'https://cravsadmin.netlify.app',
+    'https://cravburgersclone.netlify.app'
+]
+
 app.use(
     cors({
         methods: ['GET', 'POST', 'DELETE', 'OPTIONS', 'HEAD', 'PUT', 'PATCH'],
-        origin: [
-            'http://localhost:5000',
-            'http://localhost:4000',
-            'https://cravsadmin.netlify.app',
-            'https://cravburgersclone.netlify.app'
-        ],
+        origin: function (origin, callback) {
+            if (!origin || allowedOrigins.includes(origin)) {
+                callback(null, true)
+            } else {
+                callback(new Error('Not allowed by CORS'))
+            }
+        },
         credentials: true
     })
 )

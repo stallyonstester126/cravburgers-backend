@@ -6,6 +6,7 @@ import { CustomError } from '../../utils/errors'
 import asyncHandler from '../../handlers/async'
 import { loginService } from '../user/authentication/authentication.service'
 import { EUserRoles } from '../../constant/users'
+import config from '../../config/config'
 
 export default {
     login: asyncHandler(async (request: Request, response: Response, next: NextFunction) => {
@@ -29,17 +30,17 @@ export default {
                 response
                     .cookie('admin_accessToken', isLoggedIn.accessToken, {
                         path: '/v1',
-                        sameSite: 'strict',
+                        sameSite: config.ENV === 'production' ? 'none' : 'lax',
                         maxAge: 1000 * 60 * 60 * 24, // 24 hours
                         httpOnly: true,
-                        secure: false // set to true in production
+                        secure: config.ENV === 'production'
                     })
                     .cookie('admin_refreshToken', isLoggedIn.refreshToken, {
                         path: '/v1',
-                        sameSite: 'strict',
+                        sameSite: config.ENV === 'production' ? 'none' : 'lax',
                         maxAge: 1000 * 60 * 60 * 24 * 30, // 30 days
                         httpOnly: true,
-                        secure: false // set to true in production
+                        secure: config.ENV === 'production'
                     })
 
                 httpResponse(response, request, 200, responseMessage.auth.LOGIN_SUCCESSFUL, {
@@ -90,15 +91,15 @@ export default {
             response
                 .clearCookie('admin_accessToken', {
                     path: '/v1',
-                    sameSite: 'strict',
+                    sameSite: config.ENV === 'production' ? 'none' : 'lax',
                     httpOnly: true,
-                    secure: false
+                    secure: config.ENV === 'production'
                 })
                 .clearCookie('admin_refreshToken', {
                     path: '/v1',
-                    sameSite: 'strict',
+                    sameSite: config.ENV === 'production' ? 'none' : 'lax',
                     httpOnly: true,
-                    secure: false
+                    secure: config.ENV === 'production'
                 })
 
             httpResponse(response, request, 200, 'Logged out successfully', null)

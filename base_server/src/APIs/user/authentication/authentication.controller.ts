@@ -8,8 +8,6 @@ import { loginSchema, registerSchema } from './validation/validation.schema'
 import { accountConfirmationService, loginService, registrationService } from './authentication.service'
 import { CustomError } from '../../../utils/errors'
 import asyncHandler from '../../../handlers/async'
-import health from '../../../utils/health'
-import { EApplicationEnvironment } from '../../../constant/application'
 import config from '../../../config/config'
 import query from '../_shared/repo/token.repository'
 
@@ -67,23 +65,20 @@ export default {
             const isLoggedIn = await loginService(payload)
             if (isLoggedIn.success === true) {
                 //sending cookies
-                const DOMAIN = health.getDomain()
                 response
                     .cookie('accessToken', isLoggedIn.accessToken, {
                         path: '/v1',
-                        domain: DOMAIN,
-                        sameSite: 'strict',
+                        sameSite: config.ENV === 'production' ? 'none' : 'lax',
                         maxAge: 1000 * config.TOKENS.ACCESS.EXPIRY,
                         httpOnly: true,
-                        secure: !(config.ENV === EApplicationEnvironment.DEVELOPMENT)
+                        secure: config.ENV === 'production'
                     })
                     .cookie('refreshToken', isLoggedIn.refreshToken, {
                         path: '/v1',
-                        domain: DOMAIN,
-                        sameSite: 'strict',
+                        sameSite: config.ENV === 'production' ? 'none' : 'lax',
                         maxAge: 1000 * config.TOKENS.REFRESH.EXPIRY,
                         httpOnly: true,
-                        secure: !(config.ENV === EApplicationEnvironment.DEVELOPMENT)
+                        secure: config.ENV === 'production'
                     })
 
                 httpResponse(response, request, 200, responseMessage.auth.LOGIN_SUCCESSFUL, isLoggedIn)
@@ -106,24 +101,21 @@ export default {
                 await query.deleteToken(refreshToken)
             }
 
-            const DOMAIN = health.getDomain()
             //Clearing cookies
             response
                 .clearCookie('accessToken', {
                     path: '/v1',
-                    domain: DOMAIN,
-                    sameSite: 'strict',
+                    sameSite: config.ENV === 'production' ? 'none' : 'lax',
                     maxAge: 1000 * config.TOKENS.ACCESS.EXPIRY,
                     httpOnly: true,
-                    secure: !(config.ENV === EApplicationEnvironment.DEVELOPMENT)
+                    secure: config.ENV === 'production'
                 })
                 .clearCookie('refreshToken', {
                     path: '/v1',
-                    domain: DOMAIN,
-                    sameSite: 'strict',
+                    sameSite: config.ENV === 'production' ? 'none' : 'lax',
                     maxAge: 1000 * config.TOKENS.REFRESH.EXPIRY,
                     httpOnly: true,
-                    secure: !(config.ENV === EApplicationEnvironment.DEVELOPMENT)
+                    secure: config.ENV === 'production'
                 })
 
             httpResponse(response, request, 200, responseMessage.SUCCESS, null)
