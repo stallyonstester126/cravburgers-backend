@@ -15,7 +15,11 @@ app.use(cookieParser())
 app.use(
     cors({
         methods: ['GET', 'POST', 'DELETE', 'OPTIONS', 'HEAD', 'PUT', 'PATCH'],
-        origin: ['http://localhost:5000', 'http://localhost:4000', 'http://localhost:3000', 'https://xyz.com'],
+        origin: [
+            'http://localhost:5000',
+            'http://localhost:4000',
+            'https://cravsadmin.netlify.app'
+        ],
         credentials: true
     })
 )
