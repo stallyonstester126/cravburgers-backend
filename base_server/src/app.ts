@@ -18,7 +18,8 @@ app.use(
         origin: [
             'http://localhost:5000',
             'http://localhost:4000',
-            'https://cravsadmin.netlify.app'
+            'https://cravsadmin.netlify.app',
+            'https://cravburgersclone.netlify.app'
         ],
         credentials: true
     })
