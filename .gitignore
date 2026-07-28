@@ -1,0 +1,3 @@
+base_server/.env
+base_server/node_modules
+node_modules
